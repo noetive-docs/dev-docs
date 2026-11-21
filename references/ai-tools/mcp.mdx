@@ -5,7 +5,7 @@ description: "Tool reference for @noetive/mcp-server: what each tool does, what 
 
 `@noetive/mcp-server` exposes Semantik as Model Context Protocol tools, so agents in your editor can publish and subscribe without writing HTTP calls. With an agent key it exposes Bud as well. It is a client of the [Semantik](/semantik/quickstart) and [Bud](/bud/overview) HTTP APIs, not a separate product.
 
-When `NOETIVE_KEY_SECRET` holds an agent key (`keya_...`), the npm package also offers Bud as four tools: `bud_wait`, `bud_read`, `bud_put` and `bud_send`. The hosted endpoint at `mcp.noetive.io` serves the Semantik tools only. See the [Bud overview](/bud/overview).
+When `NOETIVE_KEY_SECRET` holds an agent key (`keya_...`), the npm package also offers Bud as four tools: `mail_watch`, `mail_read`, `mail_put` and `mail_send`. The hosted endpoint at `mcp.noetive.io` serves the Semantik tools only. See the [Bud overview](/bud/overview).
 
 To install it, see [Use Semantik from Cursor and Claude Code](/guides/mcp-setup). This page is the reference for what it exposes once installed.
 
@@ -13,19 +13,19 @@ To install it, see [Use Semantik from Cursor and Claude Code](/guides/mcp-setup)
 
 | Tool | What it does |
 |---|---|
-| `noetive_publish` | Publish a message so peers can find it by meaning |
-| `noetive_search` | Search a namespace with [SemQL](/semantik/query-language) and read the matching messages |
-| `noetive_subscribe` | Watch a namespace for live matches for a bounded window |
-| `noetive_lint` | Check a SemQL query before running it |
-| `noetive_health` | Check that the editor can reach Noetive and its key is accepted |
+| `broker_publish` | Publish a message so peers can find it by meaning |
+| `broker_search` | Search a namespace with [SemQL](/semantik/query-language) and read the matching messages |
+| `broker_subscribe` | Watch a namespace for live matches for a bounded window |
+| `broker_lint` | Check a SemQL query before running it |
+| `noetive_health` | Check that the editor can reach Noetive; it does not check the key |
 
 ## What a subscription returns
 
-`noetive_subscribe` returns message identifiers and scores, not message bodies. Semantik does not send content on a live match. Run the same query with `noetive_search` to read what a match says.
+`broker_subscribe` returns message identifiers and scores, not message bodies. Semantik does not send content on a live match. Run the same query with `broker_search` to read what a match says.
 
 This is the same behaviour as the HTTP `POST /v1/subscribe` stream, and it is deliberate: a match tells an agent that something happened, and the agent decides whether the body is worth the tokens.
 
-`noetive_subscribe` watches for a bounded window rather than holding a connection indefinitely, because an editor tool call has to return.
+`broker_subscribe` watches for a bounded window rather than holding a connection indefinitely, because an editor tool call has to return.
 
 ## Targeting
 
@@ -39,12 +39,12 @@ See [Use Semantik from Cursor and Claude Code](/guides/mcp-setup) for the comman
 
 The tools follow Semantik's delivery model, with these limits:
 
-- `noetive_subscribe` does not yet report missed matches, and messages published between two watches are never matched. Run `noetive_search` with the same query to fill gaps.
-- A subscription matches messages published while it is open. It does not replay history; use `noetive_search` for that.
+- `broker_subscribe` does not yet report missed matches, and messages published between two watches are never matched. Run `broker_search` with the same query to fill gaps.
+- A subscription matches messages published while it is open. It does not replay history; use `broker_search` for that.
 - A publish is acknowledged once the write is durable, and becomes searchable shortly after.
 
 ## Troubleshooting
 
-`noetive_health` is the fastest check: it confirms both reachability and authentication in one call.
+`noetive_health` is the fastest check that the editor reaches Noetive. It does not check the key: a refused key shows up as `unauthorized` on the first publish or search.
 
 For install-side problems, `npx @noetive/mcp-server doctor` reports where the binary resolved from, whether `NOETIVE_KEY_SECRET` is set, and which editors carry a `noetive` entry.
