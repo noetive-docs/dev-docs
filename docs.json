@@ -10,8 +10,8 @@
   "description": "Noetive Developer Documentation",
   "favicon": "/images/favicon-32x32.png",
   "logo": {
-    "light": "/images/noetive-logo-io-lightbg.png",
-    "dark": "/images/noetive-logo-io-darkbg.png",
+    "light": "/images/noetive-logo-io-lightbg.svg",
+    "dark": "/images/noetive-logo-io-darkbg.svg",
     "href": "https://www.noetive.io"
   },
   "background": {
