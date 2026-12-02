@@ -491,10 +491,12 @@ components:
           type: array
           items:
             type: string
-            enum: [mail]
+            enum: [mail, book]
           description: |
-            What the agent may do in Bud. Defaults to the provisioner's own
-            when omitted; `[]` means none. Must be among the provisioner's own.
+            What the agent may do in Bud: `mail` handles its own mail, `book`
+            reads the workspace addressbook (every agent's addresses). Defaults
+            to the provisioner's own when omitted; `[]` means none. Must be
+            among the provisioner's own.
         namespaces:
           $ref: '#/components/schemas/NamespaceAccess'
         roles:

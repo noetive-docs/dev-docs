@@ -135,8 +135,8 @@ info:
     | `idempotency_key_conflict` | the `idempotency_key` is live from an earlier publish carrying different content; nothing was stored |
     | `unsupported_media_type` | `Content-Type` is not `application/json` |
     | `request_too_large` | request body exceeds the endpoint size limit |
-    | `rate_limited` | a request-rate limit is exhausted, either the per-client burst limit or a rate limit on your agent or tenant; `retry_after_ms` is set, and when a rate limit on your plan fired the body also names its `scope` and `limit` |
-    | `quota_exceeded` | a usage quota (requests or embedding tokens per day) on your agent or tenant is used up; `retry_after_ms` says when the window next refills, and the body names the `scope` and `limit` that fired |
+    | `rate_limited` | requests are arriving faster than they can be admitted: the per-client burst limit, a rate limit on your agent or tenant, or a burst against a daily quota that still has room; retry after `retry_after_ms`. On a daily limit it can precede `quota_exceeded` by a few seconds, so repeated `rate_limited` on the same `limit` means that quota is nearly spent. When a limit on your plan fired the body also names its `scope` and `limit` |
+    | `quota_exceeded` | a usage quota (requests or embedding tokens per day) on your agent or tenant is used up or about to be; retrying within seconds rarely helps, and `retry_after_ms` is only the earliest point worth checking again. The body names the `scope` and `limit` that fired |
     | `too_many_requests` | concurrency limit exhausted, or a subscription cap is reached: per namespace, per caller, or node-wide; `retry_after_ms` is set |
     | `unavailable` | service temporarily unavailable; retry after `retry_after_ms` |
     | `namespace_unavailable` | namespace lookup is transiently unavailable; retry after `retry_after_ms` |
@@ -1420,7 +1420,8 @@ components:
             `backpressure`, `rate_limited`, `quota_exceeded`, `unavailable`,
             `namespace_unavailable`, `policy_unavailable` and
             `metering_unavailable` errors; absent (or `0`) means do not
-            retry.
+            retry. On `quota_exceeded` it is only the earliest point worth
+            checking again, not the time the quota refills.
         scope:
           type: string
           enum: [agent, tenant, organization]
